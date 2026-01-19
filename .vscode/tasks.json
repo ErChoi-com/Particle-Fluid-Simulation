@@ -2,22 +2,22 @@
 	"version": "2.0.0",
 	"tasks": [
         {
-            "type": "cppbuild",
-            "label": "C/C++: g++.exe build active file",
-            "command": "C:/path/to/g++.exe",
+            "type": "shell",
+            "label": "Build Fluid Simulation",
+            "command": "g++",
             "args": [
                 "-g",
                 "-std=c++17",
                 "-I${workspaceFolder}/include",
                 "-L${workspaceFolder}/lib",
                 "${workspaceFolder}/src/main.cpp",
-                "${workspaceFolder}/src/glad.c",
                 "-lglfw3dll",
+                "-lopengl32",
                 "-o",
-                "${workspaceFolder}/cutable.exe"
+                "${workspaceFolder}/src/main.exe"
             ],
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}/src"
             },
             "problemMatcher": [
                 "$gcc"
@@ -26,7 +26,34 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "compiler: C:/C:/path/to/g++.exe"
+            "detail": "Compile main.cpp with GLFW and OpenGL"
+        },
+        {
+            "type": "shell",
+            "label": "Run Fluid Simulation",
+            "command": "${workspaceFolder}/src/main.exe",
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "dependsOn": "Build Fluid Simulation",
+            "dependsOrder": "sequence",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "detail": "Build and run the simulation"
+        },
+        {
+            "type": "shell",
+            "label": "Build and Run",
+            "command": "${workspaceFolder}/src/main.exe",
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "dependsOn": "Build Fluid Simulation",
+            "dependsOrder": "sequence",
+            "group": "build",
+            "detail": "Compile and execute in one step"
         }
     ]
 }
