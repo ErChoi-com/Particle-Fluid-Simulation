@@ -10,23 +10,19 @@
 #include "particle.h"
 #include "raycasting.h"
 
-// ============================================================================
-// FLUID SIMULATION CLASS
-// ============================================================================
-
 class FluidSimulation {
 private:
     std::vector<Particle> particles;
     std::unordered_map<int, std::vector<int>> spatialHash;
     
-    // SPH Water parameters - MAXIMUM FLOW RATE
-    const float REST_DENSITY = 500.0f;    // Lower density = faster flow
-    const float GAS_CONSTANT = 5000.0f;   // High pressure = fast spreading
-    const float VISCOSITY = 10.0f;        // Very low viscosity = thin fluid
-    const float H = 0.25f;                // Larger smoothing radius
+    // SPH fluid parameters
+    const float REST_DENSITY = 500.0f; 
+    const float GAS_CONSTANT = 5000.0f;
+    const float VISCOSITY = 10.0f; 
+    const float H = 0.25f;
     const float HSQ = H * H;
-    const float COHESION = 5.0f;          // Low surface tension
-    const float PRESSURE_MULT = 0.002f;   // Strong pressure forces
+    const float COHESION = 5.0f;
+    const float PRESSURE_MULT = 0.002f;
     
     float cellSize;
     int gridSizeX, gridSizeY, gridSizeZ;
@@ -46,7 +42,7 @@ private:
         for (int i = 0; i < (int)particles.size(); i++) {
             int hash = hashPosition(particles[i].position.x, particles[i].position.y, particles[i].position.z);
             spatialHash[hash].push_back(i);
-        }
+        } //only check nearby interactions of neighbour particles
     }
 
     float poly6Kernel(float r) {
@@ -158,14 +154,14 @@ public:
                                     if (dist < H && dist > 0.0001f) {
                                         glm::vec3 dir = (n.position - p.position) / dist;
                                         
-                                        // Pressure force (pushes particles apart when compressed)
+                                        // pushes particles apart when compressed
                                         float pressureGrad = (p.pressure + n.pressure) / (2.0f * std::max(n.density, 0.001f));
                                         pressureForce -= dir * pressureGrad * PRESSURE_MULT * (H - dist) * (H - dist);
                                         
-                                        // Viscosity force (smooths velocity differences)
+                                        // smooths velocity differences
                                         viscosityForce += (n.velocity - p.velocity) * viscosityKernel(dist) * n.mass / std::max(n.density, 0.001f) * VISCOSITY * 0.0001f;
                                         
-                                        // Cohesion force (surface tension - pulls particles together)
+                                        // surface tension - pulls particles together
                                         cohesionForce += dir * COHESION * (1.0f - dist / H) * n.mass * 0.001f;
                                     }
                                 }
@@ -180,7 +176,7 @@ public:
         #pragma omp parallel for
         for (int i = 0; i < numParticles; i++) {
             particles[i].addForce(forces[i]);
-        }
+        } // force calculations
 
         // Collisions
         #pragma omp parallel for schedule(dynamic, 64)

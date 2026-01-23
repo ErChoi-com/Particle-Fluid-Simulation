@@ -5,12 +5,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "config.h"
 
-// ============================================================================
-// RAY CASTING TYPES
-// ============================================================================
+//raycast types
 
 enum class RayMode {
-    NONE,       // No ray interaction (camera rotation)
+    NONE,       // Camera rotation
     SELECT,     // Select/highlight particles
     PUSH,       // Push particles away from ray
     PULL,       // Pull particles toward ray
@@ -29,11 +27,9 @@ extern float rayForceStrength;
 extern float rayRadius;
 extern bool showRayDebug;
 
-// ============================================================================
-// RAY INTERSECTION FUNCTIONS
-// ============================================================================
+// raycasting stuff
 
-// Ray-sphere intersection test
+// Ray-sphere intersectio
 inline bool raySphereIntersect(const glm::vec3& rayOrig, const glm::vec3& rayDir, 
                                const glm::vec3& sphereCenter, float sphereRadius, 
                                float& t) {

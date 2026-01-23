@@ -14,7 +14,7 @@ void main() {
 }
 )";
 
-// Ray tracing fragment shader - the heart of the ray tracer
+// Ray tracing fragment shader 
 const char* raytracingFragmentShader = R"(
 #version 330 core
 out vec4 FragColor;
@@ -258,7 +258,7 @@ float calcAO(vec3 point, vec3 normal) {
     return max(0.2, ao);
 }
 
-// Phong shading
+// Phong shading (calculate per fragment)
 vec3 shade(HitInfo hit, vec3 viewDir) {
     vec3 toLight = normalize(lightPos - hit.point);
     
@@ -275,7 +275,7 @@ vec3 shade(HitInfo hit, vec3 viewDir) {
     float spec = pow(max(dot(hit.normal, halfDir), 0.0), 64.0);
     vec3 specular = spec * lightColor * 0.8;
     
-    // Fresnel effect for water-like appearance
+    // Fresnel effect
     float fresnel = pow(1.0 - max(dot(hit.normal, viewDir), 0.0), 3.0);
     specular *= (1.0 + fresnel * 2.0);
     
@@ -337,7 +337,6 @@ void main() {
 }
 )";
 
-// Legacy particle vertex shader (for rasterization fallback)
 const char* particleVertexShader = R"(
 #version 330 core
 layout (location = 0) in vec3 aPos;

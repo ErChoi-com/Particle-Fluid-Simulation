@@ -1,4 +1,4 @@
-// renderer.h - Modern OpenGL Renderer with Ray Tracing
+// renderer.h
 #pragma once
 
 #include <vector>
@@ -14,13 +14,9 @@
 #include "particle.h"
 #include "raycasting.h"
 
-// ============================================================================
-// RENDERER CLASS - Modern OpenGL with GLSL Shaders
-// ============================================================================
-
+//Renderer 
 class Renderer {
 private:
-    // Legacy rasterization buffers (kept for potential fallback)
     GLuint sphereVAO, sphereVBO, sphereEBO;
     GLuint instanceVBO;
     GLuint boxVAO, boxVBO;
@@ -129,14 +125,14 @@ private:
 
 public:
     void init() {
-        // Compile all shaders
+        // individual shader compilation
         particleProgram = compileShader(particleVertexShader, particleFragmentShader);
         lineProgram = compileShader(lineVertexShader, lineFragmentShader);
         textProgram = compileShader(textVertexShader, textFragmentShader);
         rayProgram = compileShader(rayVertexShader, rayFragmentShader);
         raytracingProgram = compileShader(raytracingVertexShader, raytracingFragmentShader);
 
-        // ===== Full-screen quad for ray tracing =====
+        // 
         float quadVertices[] = {
             -1.0f, -1.0f,
              1.0f, -1.0f,
@@ -173,6 +169,8 @@ public:
         glGenBuffers(1, &instanceVBO);
 
         glBindVertexArray(sphereVAO);
+
+        //bind object to point then allocate memory to point
 
         // Sphere vertex data
         glBindBuffer(GL_ARRAY_BUFFER, sphereVBO);
@@ -345,7 +343,7 @@ public:
         glDrawArrays(GL_TRIANGLES, 0, 6);
     }
 
-    // Legacy rasterization render (for comparison/fallback)
+    // 
     void renderParticles(const std::vector<Particle>& particles, const glm::mat4& view, const glm::mat4& projection, const glm::vec3& camPos) {
         // Build instance data array
         std::vector<float> instanceData;
@@ -401,10 +399,10 @@ public:
     void renderFPS(int fps) {
         glUseProgram(textProgram);
         glm::mat4 ortho = glm::ortho(0.0f, (float)window_width, 0.0f, (float)window_height);
-        glUniformMatrix4fv(glGetUniformLocation(textProgram, "projection"), 1, GL_FALSE, glm::value_ptr(ortho));
+        glUniformMatrix4fv(glGetUniformLocation(textProgram, "projection"), 1, GL_FALSE, glm::value_ptr(ortho)); //ortho projection
         glUniform3f(glGetUniformLocation(textProgram, "textColor"), 0.0f, 1.0f, 0.3f);
 
-        // Old-school bitmap font data
+        // bitmap from 0-9
         const unsigned char fontData[10][7] = {
             {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E},
             {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},
@@ -435,7 +433,7 @@ public:
                         float px = x + col * scale;
                         float py = y - row * scale;
                         float s = scale * 0.9f;
-                        // Two triangles per pixel
+                        // Two triangles per pixel, fill square for bitmap font
                         vertices.insert(vertices.end(), {px, py, px+s, py, px+s, py-s, px, py, px+s, py-s, px, py-s});
                     }
                 }
@@ -501,7 +499,7 @@ public:
     void renderCrosshair(double mouseX, double mouseY, RayMode mode) {
         float size = 15.0f;
         float cx = (float)mouseX;
-        float cy = (float)(window_height - mouseY);  // Flip Y for OpenGL
+        float cy = (float)(window_height - mouseY);  // Flip Y
         
         std::vector<float> verts;
         
@@ -509,7 +507,7 @@ public:
         verts.insert(verts.end(), {cx - size, cy, cx + size, cy});  // Horizontal
         verts.insert(verts.end(), {cx, cy - size, cx, cy + size});  // Vertical
         
-        // Circle for radius visualization (approximated with line segments)
+        // Circle for radius visualization, approx with line segments
         int segments = 32;
         float circleRadius = size * 0.8f;
         for (int i = 0; i < segments; i++) {
@@ -523,11 +521,13 @@ public:
         
         glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO);
         glBufferSubData(GL_ARRAY_BUFFER, 0, verts.size() * sizeof(float), verts.data());
-        
+        //select buffer and upload buffer data
+
         glUseProgram(textProgram);
         glm::mat4 ortho = glm::ortho(0.0f, (float)window_width, 0.0f, (float)window_height);
         glUniformMatrix4fv(glGetUniformLocation(textProgram, "projection"), 1, GL_FALSE, glm::value_ptr(ortho));
-        
+        //orthographic projection
+
         // Color based on mode
         glm::vec3 color;
         switch (mode) {
@@ -539,6 +539,7 @@ public:
             default:               color = glm::vec3(0.5f, 0.5f, 0.5f); break;
         }
         glUniform3fv(glGetUniformLocation(textProgram, "textColor"), 1, glm::value_ptr(color));
+        // set color of the text for mode
         
         glBindVertexArray(crosshairVAO);
         glDrawArrays(GL_LINES, 0, verts.size() / 2);
@@ -637,6 +638,7 @@ public:
         glDrawArrays(GL_TRIANGLES, 0, vertices.size() / 2);
     }
 
+    //make sure to clear resources
     void cleanup() {
         glDeleteVertexArrays(1, &sphereVAO);
         glDeleteBuffers(1, &sphereVBO);

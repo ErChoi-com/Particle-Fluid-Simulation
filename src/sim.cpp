@@ -18,10 +18,6 @@
 #include "fluid_simulation.h"
 #include "renderer.h"
 
-// ============================================================================
-// GLOBAL VARIABLE DEFINITIONS
-// ============================================================================
-
 // Camera state
 float cameraAngleX = 30.0f;
 float cameraAngleY = 45.0f;
@@ -51,9 +47,7 @@ float rayForceStrength = 50.0f;
 float rayRadius = 0.5f;
 bool showRayDebug = true;
 
-// ============================================================================
-// GLOBAL SIMULATION POINTER & CALLBACKS
-// ============================================================================
+// simulation 
 
 FluidSimulation* fluidSim = nullptr;
 
@@ -158,10 +152,6 @@ void processInput(GLFWwindow* window) {
         fluidSim->reset();
 }
 
-// ============================================================================
-// MAIN FUNCTION
-// ============================================================================
-
 int main() {
     // Initialize GLFW
     if (!glfwInit()) {
@@ -176,7 +166,7 @@ int main() {
 
     // Create window
     GLFWwindow* window = glfwCreateWindow(window_width, window_height, 
-        "Ray Traced Fluid - F1:Reflect F2:Shadow F3/F4:Bounces F5/F6:AO | 1-6:Modes R:Reset", NULL, NULL);
+        "R:Reset", NULL, NULL);
     if (!window) {
         std::cerr << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
@@ -246,7 +236,6 @@ int main() {
         glm::mat4 view = glm::lookAt(camPos, glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)window_width / window_height, 0.1f, 100.0f);
 
-        // ===== RAY CASTING LOGIC =====
         // Update ray from current mouse position
         screenToWorldRay(lastMouseX, lastMouseY, window_width, window_height,
                          view, projection, rayOrigin, rayDirection);
@@ -298,7 +287,7 @@ int main() {
         glm::vec3 camUp = glm::cross(camRight, camForward);
         
         // Render scene with RAY TRACING
-        glDisable(GL_DEPTH_TEST);  // Ray tracing handles depth internally
+        glDisable(GL_DEPTH_TEST);
         renderer.renderParticlesRayTraced(fluidSim->getParticles(), camPos, camRight, camUp, camForward, 45.0f);
         glEnable(GL_DEPTH_TEST);
         

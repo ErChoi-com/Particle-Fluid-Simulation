@@ -1,13 +1,11 @@
-// particle.h - Particle struct definition
+// particle
 #pragma once
 
 #include <glm/glm.hpp>
 #include <random>
 #include "config.h"
 
-// ============================================================================
-// PARTICLE STRUCT
-// ============================================================================
+// particle struct
 
 struct Particle {
     glm::vec3 position;
