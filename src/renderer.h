@@ -307,7 +307,7 @@ public:
         
         // Upload particle data to GPU
         glBindBuffer(GL_TEXTURE_BUFFER, particleTBO);
-        glBufferSubData(GL_TEXTURE_BUFFER, 0, particleData.size() * sizeof(float), particleData.data());
+        glBufferSubData        if (data[row] & (0x10 >> col))(GL_TEXTURE_BUFFER, 0, particleData.size() * sizeof(float), particleData.data());
         
         // Bind ray tracing shader
         glUseProgram(raytracingProgram);
